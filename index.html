@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Pro ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.js">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        /* Custom focus ring for the new theme */
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 0 2px #8b5cf6; /* A vibrant violet focus ring */
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-700">
+
+    <div class="flex h-screen">
+
+        <div class="w-1/3 bg-slate-800/50 backdrop-blur-lg p-6 overflow-y-auto border-r border-slate-700/60">
+            <h2 class="text-2xl font-bold mb-6 text-white">Invoice Controls</h2>
+            
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <select id="template-select" class="p-2 border border-slate-600 bg-slate-700 text-white rounded-md transition hover:bg-slate-600">
+                    <option value="default">Default Theme</option>
+                    <option value="modern">Violet Theme</option>
+                </select>
+                <select id="currency-select" class="p-2 border border-slate-600 bg-slate-700 text-white rounded-md transition hover:bg-slate-600">
+                    <option value="₹">INR (₹)</option>
+                    <option value="$">USD ($)</option>
+                    <option value="€">EUR (€)</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-slate-400 mb-1">Your Company</label>
+                <input id="company-name" type="text" placeholder="Company Name" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md mb-2">
+                <textarea id="company-address" placeholder="Company Address" rows="2" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-slate-400 mb-1">Bill To</label>
+                <input id="client-name" type="text" placeholder="Client's Name" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md mb-2">
+                <textarea id="client-address" placeholder="Client's Address" rows="2" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md"></textarea>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-400 mb-1">Invoice #</label>
+                    <input type="text" id="invoice-no" value="INV-001" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-400 mb-1">Date</label>
+                    <input type="date" id="invoice-date" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-400 mb-1">Due Date</label>
+                    <input type="date" id="due-date" class="w-full p-2 bg-slate-700 border border-slate-600 text-white rounded-md">
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold mb-2 text-slate-300">Items</h3>
+            <div id="item-controls" class="space-y-3 mb-4">
+                </div>
+            <button id="add-item-btn" class="w-full bg-violet-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-violet-700 transition-all duration-300 shadow-lg shadow-violet-900/40">
+                <i class="fas fa-plus mr-2"></i>Add Item
+            </button>
+        </div>
+
+        <div class="w-2/3 p-10 overflow-y-auto">
+             <div class="text-right mb-6 space-x-2">
+                <button id="save-btn" title="Save Progress" class="bg-slate-700 text-white w-10 h-10 rounded-full hover:bg-slate-600 transition-all transform hover:scale-110"><i class="fas fa-save"></i></button>
+                <button id="load-btn" title="Load Progress" class="bg-slate-700 text-white w-10 h-10 rounded-full hover:bg-slate-600 transition-all transform hover:scale-110"><i class="fas fa-folder-open"></i></button>
+                <button id="download-btn" title="Download PDF" class="bg-sky-500 text-white w-10 h-10 rounded-full hover:bg-sky-600 transition-all transform hover:scale-110"><i class="fas fa-download"></i></button>
+            </div>
+            
+            <div id="invoice-box" class="bg-white p-12 rounded-lg shadow-2xl">
+                <div class="flex justify-between items-start mb-10">
+                    <div class="w-1/2">
+                        <label for="logo-upload" class="cursor-pointer"><img id="logo-preview" src="https://via.placeholder.com/150x50.png?text=Upload+Logo" class="w-48"></label>
+                        <input type="file" id="logo-upload" class="hidden" accept="image/*">
+                        <p id="preview-company-name" class="font-bold text-xl mt-4 text-slate-800">[Company Name]</p>
+                        <p id="preview-company-address" class="text-sm text-slate-500">[Company Address]</p>
+                    </div>
+                    <div class="text-right">
+                        <h1 class="text-5xl font-bold text-slate-800">INVOICE</h1>
+                        <p class="text-slate-500 mt-2">Invoice #: <span id="preview-invoice-no">INV-001</span></p>
+                    </div>
+                </div>
+                <div class="flex justify-between mb-10">
+                    <div>
+                        <h2 class="font-bold text-slate-600 mb-1">BILL TO</h2>
+                        <p id="preview-client-name" class="font-semibold text-slate-800">[Client's Name]</p>
+                        <p id="preview-client-address" class="text-sm text-slate-500">[Client's Address]</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-slate-500">Date: <span id="preview-invoice-date" class="font-semibold text-slate-700"></span></p>
+                        <p class="text-slate-500">Due Date: <span id="preview-due-date" class="font-semibold text-slate-700"></span></p>
+                    </div>
+                </div>
+                <table class="w-full text-left mb-8">
+                    <thead>
+                        <tr id="table-header"><th class="p-3 font-semibold">Description</th><th class="p-3 font-semibold text-center w-24">Qty</th><th class="p-3 font-semibold text-right w-32">Price</th><th class="p-3 font-semibold text-right w-32">Total</th></tr>
+                    </thead>
+                    <tbody id="invoice-items-preview"></tbody>
+                </table>
+                <div class="flex justify-end">
+                    <div class="w-64">
+                        <div class="flex justify-between text-slate-600 mb-1"><span>Subtotal:</span> <span id="subtotal">₹0.00</span></div>
+                        <div class="flex justify-between text-slate-600 mb-2"><span>GST (18%):</span> <span id="gst">₹0.00</span></div>
+                        <div class="border-t-2 border-slate-300 pt-2 mt-2"><div class="flex justify-between font-bold text-xl text-slate-800"><span>TOTAL:</span> <span id="grand-total">₹0.00</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
